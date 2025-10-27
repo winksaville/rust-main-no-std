@@ -1,0 +1,16 @@
+[package]
+name = "no-std-linux-1"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+syscalls = { version = "0.7.0", default-features = false }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+lto = true
+strip = true
+
