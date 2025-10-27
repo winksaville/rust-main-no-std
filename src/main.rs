@@ -16,6 +16,7 @@ pub extern "C" fn _start() -> ! {
     // sees RSP % 16 == 0 (required by SysV ABI).
     core::arch::naked_asm!(
         "and rsp, -16",
+        "sub rsp, 8",
         "jmp {rust_main}",
         rust_main = sym rust_main,
     );
