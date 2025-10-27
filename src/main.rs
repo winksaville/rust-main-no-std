@@ -12,13 +12,12 @@ const STDOUT: usize = 1;
 #[unsafe(no_mangle)]
 #[unsafe(naked)]
 pub extern "C" fn _start() -> ! {
+    // Kernel enters with RSP = 16n + 8. Align down to 16n and JMP so the callee
+    // sees RSP % 16 == 0 (required by SysV ABI).
     core::arch::naked_asm!(
-        // RSP on entry: 16n + 8. Align for a CALL so callee sees 16-byte alignment.
         "and rsp, -16",
-        "sub rsp, 8",
-        "call {rust_main}",
+        "jmp {rust_main}",
         rust_main = sym rust_main,
-        //options(noreturn)
     );
 }
 
