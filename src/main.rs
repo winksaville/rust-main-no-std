@@ -12,17 +12,17 @@ const STDOUT: usize = 1;
 #[unsafe(no_mangle)]
 #[unsafe(naked)]
 pub extern "C" fn _start() -> ! {
-    // Kernel enters with RSP = 16n + 8. Align down to 16n and JMP so the callee
-    // sees RSP % 16 == 0 (required by SysV ABI).
+    // Kernel enters with RSP = 16n
     core::arch::naked_asm!(
-        "and rsp, -16",
-        "sub rsp, 8",
-        "jmp {rust_main}",
+        "call {rust_main}", // Call rust_main so at RSP is `16n - 8` when rust_main starts
+        //"sub rsp, 8",
+        //jmp {rust_main}
         rust_main = sym rust_main,
     );
 }
 
-extern "C" fn rust_main() -> ! {
+//extern "C" fn rust_main() -> ! {
+fn rust_main() -> ! {
     let mut buf = [0u8; 128];
 
     loop {
