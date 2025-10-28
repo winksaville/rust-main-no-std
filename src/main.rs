@@ -14,16 +14,27 @@ const STDOUT: usize = 1;
 pub extern "C" fn _start() -> ! {
     // Kernel enters with RSP = 16n
     core::arch::naked_asm!(
-        "call {rust_main}", // Call rust_main so at RSP is `16n - 8` when rust_main starts
-        //"sub rsp, 8",
-        //jmp {rust_main}
+        "mov  rbx, rsp",            // save original RSP (points to argc)
+        "mov  rdi, [rbx]",          // rdi = argc (u64)
+        "lea  rsi, [rbx+8]",        // rsi = &argv[0]
+        "lea  rdx, [rsi + rdi*8 + 8]", // rdx = &envp[0] = &argv[argc] + 1 (skip NULL)
+        "call {rust_main}",         // callee entry sees RSP % 16 == 8
+        "ud2",
         rust_main = sym rust_main,
     );
 }
 
-//extern "C" fn rust_main() -> ! {
-fn rust_main() -> ! {
+fn rust_main(argc: usize,
+             _argv: *const *const u8,
+             _envp: *const *const u8) -> ! {
     let mut buf = [0u8; 128];
+    let s = "argc=";
+    let n = s.len();
+
+    _ = unsafe { syscall3(Sysno::write, STDOUT, s.as_ptr() as usize, n).ok(); };
+    buf[0] = argc as u8 + 0x30;
+    buf[1] = b'\n';
+    _ = unsafe { syscall3(Sysno::write, STDOUT, buf.as_mut_ptr() as usize, 2).ok(); };
 
     loop {
         // read from stdin
