@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "no-std-linux-1"
+name = "rust-main-no-std"
 version = "0.1.0"
 dependencies = [
  "syscalls",

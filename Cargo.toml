@@ -1,5 +1,5 @@
 [package]
-name = "no-std-linux-1"
+name = "rust-main-no-std"
 version = "0.1.0"
 edition = "2024"
 
@@ -12,7 +12,6 @@ panic = "abort"
 [profile.release]
 panic = "abort"
 lto = true
-#strip = true
-strip = false
-debug = 2
+strip = true
+#debug = 2
 
