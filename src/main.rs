@@ -62,6 +62,9 @@ fn exit(code: usize) -> ! {
     loop {}
 }
 
+#[cfg(not(test))] // Avoid vscode rust-analyzer error
+                  //   error[E0152]: found duplicate lang item `panic_impl`
+                  // https://chatgpt.com/share/6900e60b-4ecc-800c-80d0-7850fb68691d
 #[panic_handler]
 fn panic(_: &PanicInfo) -> ! {
     exit(1);
